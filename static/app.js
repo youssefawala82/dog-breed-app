@@ -9,7 +9,10 @@ let requestNo = 0;
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const pct = (n) => (n >= 0.995 ? "99%+" : n < 0.01 ? "<1%" : Math.round(n * 100) + "%");
-const photoUrl = (b) => `/api/breeds/${b.id}/photo`;
+const photoUrl = (b) => b.photo?.url || (hasPhotos ? `/api/breeds/${b.id}/photo` : "");
+const creditHtml = (b) => (b.photo
+  ? `<p class="credit">Photo: <a href="${esc(b.photo.page)}" target="_blank" rel="noopener">${esc(b.photo.author || "see source")}</a>, ${esc(b.photo.license)}, via Wikimedia Commons</p>`
+  : "");
 
 async function api(url, options) {
   let res;
@@ -22,8 +25,18 @@ async function api(url, options) {
   return res.json();
 }
 
-// No dataset photo for this breed: hide the image instead of showing a broken icon
-addEventListener("error", (e) => { if (e.target.src?.includes("/api/breeds/")) e.target.hidden = true; }, true);
+// Photo still can't load: hide it and its credit instead of showing a broken icon
+addEventListener("error", (e) => {
+  if (!e.target.matches?.("img[data-breed]")) return;
+  const img = e.target, tries = +(img.dataset.tries || 0);
+  if (tries < 3) { // Wikimedia can refuse a burst of requests: wait a little and ask again
+    img.dataset.tries = tries + 1;
+    setTimeout(() => { img.src = img.src; }, 1500 * (tries + 1) + Math.random() * 1500);
+    return;
+  }
+  img.hidden = true;
+  if (img.nextElementSibling?.matches(".credit")) img.nextElementSibling.hidden = true;
+}, true);
 
 /* ---------- Breed facts ---------- */
 const meter = (n) =>
@@ -31,7 +44,7 @@ const meter = (n) =>
 
 function factsHtml(b) {
   return `
-    ${hasPhotos ? `<img class="breed-photo" src="${photoUrl(b)}" alt="Example of a ${esc(b.name)}">` : ""}
+    ${photoUrl(b) ? `<img class="breed-photo" data-breed src="${esc(photoUrl(b))}" alt="${esc(b.name)}">${creditHtml(b)}` : ""}
     <dl class="facts">
       <dt>Origin</dt><dd>${esc(b.origin)}</dd>
       <dt>Size</dt><dd>${SIZES[b.size]}</dd>
@@ -317,7 +330,7 @@ function renderGrid() {
   $("count").innerHTML = `${list.length} ${list.length === 1 ? "breed" : "breeds"}${size ? ' <button type="button" class="link" id="allSizes">All sizes</button>' : ""}`;
   $("grid").innerHTML = list.length ? list.map((b) => `
     <li><button type="button" data-id="${b.id}">
-      ${hasPhotos ? `<img loading="lazy" src="${photoUrl(b)}" alt="">` : ""}
+      ${photoUrl(b) ? `<img data-breed loading="lazy" src="${esc(photoUrl(b))}" alt="">` : ""}
       <b>${esc(b.name)}</b><span>${SIZES[b.size]}, ${esc(b.origin)}</span></button></li>`).join("")
     : `<li class="empty">None of the 120 breeds match. Try another name or size.</li>`;
   Motion.cards();

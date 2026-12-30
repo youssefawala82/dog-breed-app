@@ -16,13 +16,9 @@ python -m uvicorn main:app --port 8000
 
 `convert.py` needs `stanford_dogs_model.keras` and `class_names.json` in `results`. It creates `model` (the light model, checked against the original) and `upload-to-github` (a clean copy for the website). Run it again after retraining.
 
-## Real photos for each breed (optional)
+## Breed photos
 
-Photos come from your copy of the dataset. Put it in `raw_data/images` here, or point to it before starting (PowerShell):
-
-```
-$env:IMAGES_DIR = "C:\path\to\raw_data\images"
-```
+`data/photos.csv` links each breed to a photo on Wikimedia Commons, with its author and license. The app shows the credit under the photo; keep it there. If you change a photo, update its credit too. Photos need an internet connection.
 
 ## Files
 
@@ -31,6 +27,7 @@ $env:IMAGES_DIR = "C:\path\to\raw_data\images"
 | `main.py` | API and confidence limits (`NOT_DOG_BELOW`, `UNSURE_BELOW`) |
 | `predictor.py` | Light model, prediction, Grad-CAM |
 | `convert.py` | Turns the trained model into the light one |
+| `data/photos.csv` | Breed photo links and credits |
 | `data/breeds.csv` | Breed names and facts, edit freely |
 | `static/index.html`, `style.css` | Page and design |
 | `static/app.js` | Upload, results, history, breed guide |
@@ -54,5 +51,4 @@ TensorFlow is not needed on the server, so the app fits a free 512MB host.
 2. On Render: New > Web Service, choose the repository, and pick the Free instance type. It uses the `Dockerfile`.
 
 - Visitor photos are analysed in memory and not saved: corrections are off (`ALLOW_FEEDBACK=0`).
-- Dataset photos are not included, so the breed guide shows text cards.
 - Health check: `GET /api/health`

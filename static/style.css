@@ -76,7 +76,9 @@ button.link{border:0;padding:.4rem .6rem;text-decoration:underline;text-underlin
 .meter i.on{background:var(--grass)}
 .small{font-size:.92rem;color:var(--soft);margin:.9rem 0 0}
 .wild{background:var(--bad);border-radius:8px;padding:.1rem .6rem;font-size:.92rem;display:inline-block}
-.breed-photo{width:100%;height:210px;object-fit:cover;border-radius:16px;margin-top:1.1rem;display:block}
+.breed-photo{width:100%;height:210px;object-fit:cover;object-position:50% 25%;background:var(--line);border-radius:16px;margin-top:1.1rem;display:block}
+.credit{margin:.35rem 0 0;font-size:.8rem;line-height:1.5;color:var(--soft)}
+.credit a{color:inherit}
 .others{margin-top:1.4rem;border-top:1px solid var(--line);padding-top:1rem}
 .others h3{font-size:1.15rem}
 .others button{width:100%;display:grid;grid-template-columns:1fr auto;gap:.1rem 1rem;border:0;border-radius:12px;padding:.5rem .7rem;text-align:start;font-weight:400;background:none;color:inherit}
@@ -143,7 +145,7 @@ input::placeholder{color:#5d726b}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:1rem}
 .grid button{width:100%;height:100%;padding:0;border:0;border-radius:20px;background:var(--card);overflow:hidden;text-align:start;display:flex;flex-direction:column;justify-content:flex-start;font-weight:400;transition:background .2s}
 .grid button:hover{background:var(--ball)}
-.grid img{width:100%;height:160px;object-fit:cover;display:block}
+.grid img{width:100%;height:160px;object-fit:cover;object-position:50% 25%;background:var(--line);display:block}
 .grid b{display:block;padding:1rem 1.1rem 0;font:600 1.3rem/1.35 Baloo,sans-serif}
 .grid span{display:block;padding-inline:1.1rem}
 .grid button:hover .en{color:var(--ink)}

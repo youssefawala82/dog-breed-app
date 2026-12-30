@@ -82,6 +82,11 @@ class DogPredictor:
     def _load_breeds(self, breeds_csv):
         with open(breeds_csv, encoding="utf-8-sig", newline="") as f:
             info = {row["wnid"]: row for row in csv.DictReader(f)}
+        photos = {}  # freely licensed photos on Wikimedia Commons, with their credits
+        photos_csv = breeds_csv.with_name("photos.csv")
+        if photos_csv.is_file():
+            with open(photos_csv, encoding="utf-8-sig", newline="") as f:
+                photos = {row.pop("wnid"): row for row in csv.DictReader(f)}
         breeds = []
         for folder in self.class_names:
             wnid, name = folder.split("-", 1)
@@ -98,6 +103,7 @@ class DogPredictor:
                 "grooming": int(row.get("grooming") or 0),
                 "traits": [t.strip() for t in row.get("traits", "").split(",") if t.strip()],
                 "wild": row.get("wild") == "1",
+                "photo": photos.get(wnid),
             })
         return breeds
 
